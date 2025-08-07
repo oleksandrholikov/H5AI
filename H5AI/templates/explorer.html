@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+<!-- {% load static %} -->
+{% block main %}
+
+    <!-- <h2>Current_dir: {{ current_dir }}</h2>
+    <div id="search-nav">
+      <nav class="body-nav">
+        {%if not items %}
+            <a href="../" class="back-link"><img class="arrow-nav" src="{% static '/icons/icons-arrowBack.png'%}" alt="arrow back"/>  Back</a>
+        {%elif prev_path  is not None%}
+          <a href="{% url 'path' path=prev_path%}?move=prev" class="back-link"><img class="arrow-nav" src="{% static 'icons/icons-arrowBack.png'%}" alt="arrow back"/>  Back</a>
+        {% endif %}
+        
+        {%if next_path is not None %}
+          | <a class="back-link" href="{% url 'path' path=next_path%}?move=next">Forward <img class="arrow-nav" src="{% static 'icons/icons-arrowForward.png'%}" alt="arrow forward"></a>
+        {% endif%}
+      </nav>
+    </div> -->
+
+    <div class="table">
+    <table>
+      <thead>
+        <tr>
+          <th>
+            <a class="title-link" href="?{%if contains %}contains={{contains}}&{% endif %}sort=name&order={% if sort_by == 'name' and order == 'asc'%}desc{%else%}asc{%endif%}">
+              Name
+              {% if sort_by == 'name'%}
+                {%if order == 'asc'%}
+                    <img class = "arrow-icon" src="{%static 'icons/icons-arrowUp.png' %}"/>
+                {%else%}
+                    <img class = "arrow-icon" src="{%static 'icons/icons-arrowDown.png' %}"/>
+                {%endif%}
+              {%endif%}
+            </a>
+          </th>
+          <th>
+            Tags
+          </th>
+          <th>
+            Type
+          </th>
+          <th>
+            <a class="title-link" href="?{%if contains %}contains={{contains}}&{% endif %}sort=size&order={% if sort_by == 'size' and order == 'asc'%}desc{%else%}asc{%endif%}">
+              Size
+              {% if sort_by == 'size'%}
+                {%if order == 'asc'%}
+                    <img class = "arrow-icon" src="{%static 'icons/icons-arrowUp.png' %}"/>
+                {%else%}
+                    <img class = "arrow-icon" src="{%static 'icons/icons-arrowDown.png' %}"/>
+                {%endif%}
+              {%endif%}
+            </a>
+          </th>
+          <th>
+            <a  class="title-link" href="?{%if contains %}contains={{contains}}&{% endif %}sort=modified&order={% if sort_by == 'modified' and order == 'asc'%}desc{%else%}asc{%endif%}">
+              Change date
+              {% if sort_by == 'modified'%}
+                {%if order == 'asc'%}
+                    <img class = "arrow-icon" src="{%static 'icons/icons-arrowUp.png' %}"/>
+                {%else%}
+                    <img class = "arrow-icon" src="{%static 'icons/icons-arrowDown.png' %}"/>
+                {%endif%}
+              {%endif%}
+            </a>
+          </th>
+          <th>
+            Add Tags
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          {% if item.rel_dirname %}
+            <tr class="parent-link">
+              <td colspan="4">
+                Directory:&nbsp;&nbsp;<a href="/{{path}}/{{ item.rel_dirname }}">./{{ item.rel_dirname }}</a>
+              </td>
+            </tr>
+          {% endif %}
+        <tr>
+          <td>
+            <img class="file-icon" src="{% static item.icon %}" />
+            <a href="{{ item.href }}"{% if item.target %} target="{{ item.target }}"{% endif %}>{{ item.name }}{% if item.type %}/{% endif %}</a>           
+            
+          </td>
+          <td>
+            <div class="tag-list">
+              {% for tag in item.tags %}
+                <form method="post" action="{% url 'remove_tag'%}">
+                  {% csrf_token%}
+                  {% if item.rel_dirname %}
+                    <input type="hidden" name="file_path" value="{{path}}/{{ item.rel_dirname }}/{{item.name}}">
+                  {% else %}
+                    <input type="hidden" name="file_path" value="{{path}}/{{item.name}}">
+                  {% endif %}
+                  <input type="hidden" name="tag" value="{{tag}}">
+                  <span class="tag {{tag}}">{{ tag}}</span>
+                  <button type="submit">❌</button>
+                </form>
+                {% endfor %}
+              <div>
+          </td>
+          <td>
+            {% if item.type %}
+                    Folder
+                {% else %}
+                    {{item.extension}} File
+                {% endif %}
+          </td>
+          <td>{% if not item.type %}{{ item.size }} byte{% endif %}</td>
+          <td>{{ item.modified|date:"d-m-Y H:i" }}</td>
+          <td>
+      {% if not item.type %}
+        <form method="post" action="{% url 'add_tag' %}" class="tags-add">
+          {% csrf_token %}
+          {% if item.rel_dirname %}
+            <input type="hidden" name="file_path" value="{{path}}/{{ item.rel_dirname }}/{{item.name}}">
+          {% else %}
+            <input type="hidden" name="file_path" value="{{ path }}/{{ item.name }}">
+          {% endif %}
+          <select name="tag">
+            <option value="" selected>Select tag</option>
+            {% for tag, color in tags.items %}
+              <option value="{{ tag }}">{{ tag }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit">➕</button>
+        </form>
+      {% endif %}
+    </td>
+        </tr>
+        {% empty %}
+        <tr>
+          {% if contains %}
+            <td colspan="4" style="font-size: 1.2em;">🕵️‍♂️ No files or folder found.</td>
+          {% else %}
+            <td colspan="4" style="font-size: 1.2em;">📭 The folder is empty.</td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% endblock %}

@@ -1,0 +1,12 @@
+
+<li>
+    <a href="{% url 'path' item.link %}?move=new">{{ item.name }}/</a>
+    {% if item.children %}
+        <ul>
+            {% for child in item.children %}
+                {% include 'tree_item.html' with item=child %}
+            {% endfor %}
+        </ul>
+    {% endif %}
+</li>
+    

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>MY_h5ai</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'styles.css' %}" />
+  </head>
+  <body>
+    
+    <aside id="tree">
+        <ul>
+            {% for item in tree %}
+                {% include 'tree_item.html' with item=item %}
+            {% endfor %}
+        </ul>
+    </aside>
+
+    <main id="main">
+      <header>
+        <h2>
+          {% if contains %}
+            <span style="font-size: 0.8em;">You are looking for <em style="color:royalblue;">"&nbsp;{{ contains }}&nbsp;"</em></span><br>
+          {% endif %}
+          {% for dir, href in dir_path %}
+            {% if not forloop.last %}
+              <a href="{{ href }}">{{ dir }}</a> > 
+            {% else %}
+              <span>{{ dir }}</span>
+            {% endif%}
+          {% endfor %}
+          <!-- {{ full_path }} -->
+        </h2>
+        <div id="search-nav">
+          <nav class="body-nav">
+            {%if not items %}
+                <a href="../" class="back-link"><img class="arrow-nav" src="{% static '/icons/icons-arrowBack.png'%}" alt="arrow back"/>  Back</a>
+            {%elif prev_path  is not None%}
+              <a href="{% url 'path' path=prev_path%}?move=prev" class="back-link"><img class="arrow-nav" src="{% static 'icons/icons-arrowBack.png'%}" alt="arrow back"/>  Back</a>
+            {% endif %}
+            
+            {%if next_path is not None %}
+              | <a class="back-link" href="{% url 'path' path=next_path%}?move=next">Forward <img class="arrow-nav" src="{% static 'icons/icons-arrowForward.png'%}" alt="arrow forward"></a>
+            {% endif%}
+          </nav>
+          {% if path %}
+            {% include 'search_bar.html' with path=path %}
+          {% endif %}
+        </div>
+      </header>
+      
+        {% block main %}
+        {% endblock %}
+    </main>
+  </body>
+</html>
